@@ -9,6 +9,7 @@ Endpoints:
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd
 import config
 from schemas import (
@@ -43,9 +44,21 @@ app = FastAPI(
     description=config.API_DESCRIPTION,
 )
 
+# ============================================================================
+# CORS CONFIGURATION
+# ============================================================================
+# Enable CORS for frontend development (localhost:3000)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, restrict to specific domains
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 logger = get_logger(__name__)
 
-logger.info("Application initialized")
+logger.info("Application initialized with CORS enabled")
 
 # ============================================================================
 # HEALTH CHECK
@@ -175,7 +188,17 @@ def simulate(request: SimulationRequest) -> SimulationResponse:
         product_params = request.product_parameters.dict()
         alpha_weights = request.alpha_weights
 
+        # Extract population attributes
+        population_attributes = {
+            "population_avg_digital_usage": request.population_avg_digital_usage,
+            "population_avg_risk_tolerance": request.population_avg_risk_tolerance,
+            "population_avg_tech_proficiency": request.population_avg_tech_proficiency,
+            "population_avg_adoption_speed": request.population_avg_adoption_speed,
+            "population_avg_loyalty": request.population_avg_loyalty,
+        }
+
         logger.debug(f"Product parameters: {product_params}")
+        logger.debug(f"Population attributes: {population_attributes}")
 
         # Execute simulation pipeline
         simulation_result = SimulationOrchestrator.execute_simulation_pipeline(
@@ -183,6 +206,7 @@ def simulate(request: SimulationRequest) -> SimulationResponse:
             synthetic_population_size=request.synthetic_population_size,
             monte_carlo_iterations=request.monte_carlo_iterations,
             alpha_weights=alpha_weights,
+            population_attributes=population_attributes,
         )
 
         # Convert cluster breakdown to response format
@@ -277,6 +301,8 @@ def get_model_metadata() -> ModelMetadata:
             alpha_weights=metadata["alpha_weights"],
             schema_version=metadata["schema_version"],
             model_status="trained",
+            learned_coefficients=metadata.get("learned_coefficients"),
+            learned_intercept=metadata.get("learned_intercept"),
         )
 
         logger.info("GET /model-metadata response: trained")

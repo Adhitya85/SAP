@@ -205,3 +205,15 @@ NUMERIC_MAX = float("inf")
 VALID_EDUCATION_LEVELS = ["high_school", "bachelors", "masters", "phd"]
 VALID_OCCUPATION_CATEGORIES = ["student", "employed", "entrepreneur", "retired"]
 VALID_REGION_TYPES = ["urban", "semi-urban", "rural"]
+
+# Demographic categorical values
+VALID_COMPANY_SIZES = ["small", "medium", "large", "enterprise"]
+VALID_INDUSTRY_VERTICALS = ["tech", "finance", "healthcare", "manufacturing", "retail", "other"]
+VALID_JOB_ROLES = ["executive", "manager", "specialist", "support", "other"]
+
+# Psychographic categorical values
+VALID_PERSONALITY_TYPES = ["innovator", "early_adopter", "pragmatist", "conservative", "skeptic"]
+VALID_LIFESTYLE_SEGMENTS = ["premium", "mainstream", "value", "budget"]
+
+# Technical categorical values
+VALID_PRIMARY_DEVICES = ["mobile", "desktop", "tablet", "mixed"]

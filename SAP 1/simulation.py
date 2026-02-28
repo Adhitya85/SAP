@@ -91,6 +91,7 @@ class SimulationOrchestrator:
         synthetic_population_size: int = config.DEFAULT_SYNTHETIC_POPULATION_SIZE,
         monte_carlo_iterations: int = config.DEFAULT_MONTE_CARLO_ITERATIONS,
         alpha_weights: Dict[str, float] = None,
+        population_attributes: Dict = None,
     ) -> Dict:
         """
         Execute complete Phase B simulation pipeline.
@@ -110,6 +111,7 @@ class SimulationOrchestrator:
             synthetic_population_size: Number of synthetic agents
             monte_carlo_iterations: Number of MC runs
             alpha_weights: Custom alpha weights (if None, use defaults)
+            population_attributes: Population profile attributes (optional)
 
         Returns:
             simulation_result: Structured output
@@ -117,6 +119,14 @@ class SimulationOrchestrator:
         logger.info("=" * 80)
         logger.info("STARTING PHASE B: ONLINE SIMULATION PIPELINE")
         logger.info("=" * 80)
+
+        if population_attributes:
+            logger.info("POPULATION PROFILE:")
+            logger.info(f"  Digital Usage: {population_attributes.get('population_avg_digital_usage', 'N/A')}")
+            logger.info(f"  Risk Tolerance: {population_attributes.get('population_avg_risk_tolerance', 'N/A')}")
+            logger.info(f"  Tech Proficiency: {population_attributes.get('population_avg_tech_proficiency', 'N/A')}")
+            logger.info(f"  Adoption Speed: {population_attributes.get('population_avg_adoption_speed', 'N/A')}")
+            logger.info(f"  Loyalty: {population_attributes.get('population_avg_loyalty', 'N/A')}")
 
         try:
             # ================================================================

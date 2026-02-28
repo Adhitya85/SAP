@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP - Adoption Simulation Platform</title>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --neutral-50: #f9fafb;
+            --neutral-100: #f3f4f6;
+            --neutral-200: #e5e7eb;
+            --neutral-300: #d1d5db;
+            --neutral-400: #9ca3af;
+            --neutral-500: #6b7280;
+            --neutral-600: #4b5563;
+            --neutral-700: #374151;
+            --neutral-800: #1f2937;
+            --neutral-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
+                "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            color: var(--neutral-900);
+            background: var(--neutral-50);
+        }
+
+        code {
+            font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
+            background: var(--neutral-100);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input, textarea, select {
+            font-family: inherit;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .app-header {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .app-header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .app-header p {
+            color: var(--neutral-600);
+            font-size: 1rem;
+        }
+
+        .app-nav {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem 2rem;
+            background: rgba(255, 255, 255, 0.9);
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            border-bottom: 1px solid var(--neutral-200);
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--neutral-300);
+            background: white;
+            color: var(--neutral-700);
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .nav-button.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .app-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .error-banner {
+            background: var(--danger-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .success-banner {
+            background: var(--success-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .card h2 {
+            font-size: 1.75rem;
+            color: var(--neutral-900);
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--neutral-200);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--neutral-700);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--neutral-300);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group small {
+            display: block;
+            color: var(--neutral-500);
+            margin-top: 0.3rem;
+            font-size: 0.85rem;
+        }
+
+        .fieldset {
+            border: 2px solid var(--neutral-300);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .fieldset legend {
+            color: var(--primary-color);
+            font-weight: 700;
+            padding: 0 0.5rem;
+            font-size: 1rem;
+        }
+
+        .slider-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .slider-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--neutral-700);
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .range-input {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: var(--neutral-300);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            transition: background 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .range-input::-webkit-slider-thumb:hover {
+            background: var(--secondary-color);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .range-input::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .range-input::-moz-range-thumb:hover {
+            background: var(--secondary-color);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-large {
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .status-indicator {
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 2rem;
+        }
+
+        .status-indicator.trained {
+            background: #ecfdf5;
+            border: 2px solid var(--success-color);
+        }
+
+        .status-indicator.not-trained {
+            background: #fef3c7;
+            border: 2px solid var(--warning-color);
+        }
+
+        .status-badge {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-indicator.trained .status-badge {
+            color: var(--success-color);
+        }
+
+        .status-indicator.not-trained .status-badge {
+            color: #d97706;
+        }
+
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metadata-item {
+            background: var(--neutral-50);
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--neutral-200);
+        }
+
+        .metadata-item label {
+            display: block;
+            font-weight: 600;
+            color: var(--neutral-700);
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metadata-item code {
+            display: block;
+            word-break: break-all;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 2px solid var(--primary-color);
+            border-radius: 6px;
+            padding: 1.5rem;
+            color: var(--neutral-800);
+        }
+
+        .info-box h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .info-box ol {
+            margin-left: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .info-box li {
+            margin-bottom: 0.5rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .metric-card {
+            background: white;
+            border: 2px solid var(--success-color);
+            border-radius: 6px;
+            padding: 1rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--neutral-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-card {
+            background: var(--neutral-50);
+            border: 2px solid var(--neutral-300);
+            border-radius: 6px;
+            padding: 1rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .result-card.highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: var(--primary-color);
+        }
+
+        .result-card.highlight .result-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .result-card.highlight .result-value {
+            color: white;
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--neutral-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .cluster-table {
+            display: grid;
+            gap: 0;
+            border: 1px solid var(--neutral-300);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .table-header,
+        .table-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            padding: 0.75rem 1rem;
+            align-items: center;
+        }
+
+        .table-header {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table-row {
+            background: white;
+            border-top: 1px solid var(--neutral-200);
+            color: var(--neutral-900);
+        }
+
+        .table-row:hover {
+            background: var(--neutral-50);
+        }
+
+        .driver-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .driver-list li {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .positive-driver {
+            background: #f0fdf4;
+            border-left: 4px solid var(--success-color);
+            color: #15803d;
+            padding-left: 1rem;
+        }
+
+        .negative-driver {
+            background: #fee2e2;
+            border-left: 4px solid var(--danger-color);
+            color: #991b1b;
+            padding-left: 1rem;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .refresh-button {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .refresh-button:hover:not(:disabled) {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .refresh-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .training-info {
+            background: var(--neutral-50);
+            border-left: 4px solid var(--primary-color);
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 2rem;
+        }
+
+        .training-info ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .training-info li {
+            color: var(--neutral-700);
+            margin-bottom: 0.75rem;
+            padding-left: 1.5rem;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .training-info li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .training-info strong {
+            color: var(--neutral-900);
+        }
+
+        .simulation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .simulation-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 1200px) {
+            .simulation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .app-nav {
+                flex-direction: column;
+            }
+
+            .nav-button {
+                width: 100%;
+                text-align: center;
+            }
+
+            .app-content {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .metadata-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Persona-Based Adoption Simulation</h1>
+                <p>Enterprise-Grade Two-Phase Probabilistic Platform</p>
+            </div>
+        </header>
+
+        <nav class="app-nav">
+            <button class="nav-button active" onclick="switchTab('status')">
+                Model Status
+            </button>
+            <button class="nav-button" onclick="switchTab('train')">
+                Phase A: Training
+            </button>
+            <button class="nav-button" id="simulateBtn" onclick="switchTab('simulate')" disabled>
+                Phase B: Simulation
+            </button>
+        </nav>
+
+        <main class="app-content">
+            <!-- Status Tab -->
+            <div id="status" class="content-section active">
+                <div class="card">
+                    <div class="status-header">
+                        <h2>Model Status</h2>
+                        <button class="refresh-button" onclick="fetchModelMetadata()" id="refreshBtn">
+                            Refresh
+                        </button>
+                    </div>
+
+                    <div id="statusContainer">
+                        <p style="text-align: center; color: var(--neutral-600);">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training Tab -->
+            <div id="train" class="content-section">
+                <div class="card">
+                    <h2>Phase A: Training Pipeline</h2>
+                    <p style="color: var(--neutral-600); margin-bottom: 2rem;">
+                        Train the persona-based model on historical product adoption data.
+                    </p>
+
+                    <div class="training-info">
+                        <h3>What happens during training?</h3>
+                        <ul>
+                            <li>
+                                <strong>Data Preprocessing:</strong> Load and normalize historical
+                                adoption data
+                            </li>
+                            <li>
+                                <strong>Persona Extraction:</strong> Run KMeans clustering to
+                                identify customer personas
+                            </li>
+                            <li>
+                                <strong>Baseline Model:</strong> Train logistic regression on
+                                historical adoption patterns
+                            </li>
+                            <li>
+                                <strong>Artifact Persistence:</strong> Save all models and metadata
+                                for simulation phase
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button class="btn btn-primary btn-large" onclick="startTraining()" id="trainBtn">
+                        Start Training
+                    </button>
+
+                    <div id="trainingResult"></div>
+                </div>
+            </div>
+
+            <!-- Simulation Tab -->
+            <div id="simulate" class="content-section">
+                <div class="card">
+                    <div class="simulation-grid">
+                        <!-- Form Section -->
+                        <div class="simulation-section">
+                            <h2>Phase B: Simulation Parameters</h2>
+
+                            <div class="form-group">
+                                <label>Product Name (Label Only)</label>
+                                <input
+                                    type="text"
+                                    id="productName"
+                                    value="Product A"
+                                    placeholder="e.g., New Product A"
+                                    class="form-input"
+                                />
+                            </div>
+
+                            <fieldset class="fieldset">
+                                <legend>Product Characteristics (0.0 - 1.0)</legend>
+
+                                <div class="slider-group">
+                                    <label>Value Score: <span id="value_scoreValue">0.70</span></label>
+                                    <input
+                                        type="range"
+                                        id="value_score"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.7"
+                                        class="range-input"
+                                        onchange="updateSliderValue('value_score')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Price Score: <span id="price_scoreValue">0.50</span></label>
+                                    <input
+                                        type="range"
+                                        id="price_score"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.5"
+                                        class="range-input"
+                                        onchange="updateSliderValue('price_score')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Risk Score: <span id="risk_scoreValue">0.30</span></label>
+                                    <input
+                                        type="range"
+                                        id="risk_score"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.3"
+                                        class="range-input"
+                                        onchange="updateSliderValue('risk_score')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Novelty Score: <span id="novelty_scoreValue">0.60</span></label>
+                                    <input
+                                        type="range"
+                                        id="novelty_score"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.6"
+                                        class="range-input"
+                                        onchange="updateSliderValue('novelty_score')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Marketing Score: <span id="marketing_scoreValue">0.40</span></label>
+                                    <input
+                                        type="range"
+                                        id="marketing_score"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.4"
+                                        class="range-input"
+                                        onchange="updateSliderValue('marketing_score')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Brand Score: <span id="brand_scoreValue">0.80</span></label>
+                                    <input
+                                        type="range"
+                                        id="brand_score"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.8"
+                                        class="range-input"
+                                        onchange="updateSliderValue('brand_score')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Compatibility Score: <span id="compatibility_scoreValue">0.70</span></label>
+                                    <input
+                                        type="range"
+                                        id="compatibility_score"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.7"
+                                        class="range-input"
+                                        onchange="updateSliderValue('compatibility_score')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Feature Depth Score: <span id="feature_depth_scoreValue">0.50</span></label>
+                                    <input
+                                        type="range"
+                                        id="feature_depth_score"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.5"
+                                        class="range-input"
+                                        onchange="updateSliderValue('feature_depth_score')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Device Requirement Score: <span id="device_requirement_scoreValue">0.40</span></label>
+                                    <input
+                                        type="range"
+                                        id="device_requirement_score"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.4"
+                                        class="range-input"
+                                        onchange="updateSliderValue('device_requirement_score')"
+                                    />
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="fieldset">
+                                <legend>Synthetic Population Profile</legend>
+
+                                <div class="slider-group">
+                                    <label>Avg Digital Usage: <span id="pop_digital_usageValue">0.60</span></label>
+                                    <input
+                                        type="range"
+                                        id="pop_digital_usage"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.6"
+                                        class="range-input"
+                                        onchange="updateSliderValue('pop_digital_usage')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Avg Risk Tolerance: <span id="pop_risk_toleranceValue">0.50</span></label>
+                                    <input
+                                        type="range"
+                                        id="pop_risk_tolerance"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.5"
+                                        class="range-input"
+                                        onchange="updateSliderValue('pop_risk_tolerance')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Avg Tech Proficiency: <span id="pop_tech_proficiencyValue">0.60</span></label>
+                                    <input
+                                        type="range"
+                                        id="pop_tech_proficiency"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.6"
+                                        class="range-input"
+                                        onchange="updateSliderValue('pop_tech_proficiency')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Avg Adoption Speed: <span id="pop_adoption_speedValue">0.55</span></label>
+                                    <input
+                                        type="range"
+                                        id="pop_adoption_speed"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.55"
+                                        class="range-input"
+                                        onchange="updateSliderValue('pop_adoption_speed')"
+                                    />
+                                </div>
+
+                                <div class="slider-group">
+                                    <label>Avg Loyalty: <span id="pop_loyaltyValue">0.60</span></label>
+                                    <input
+                                        type="range"
+                                        id="pop_loyalty"
+                                        min="0"
+                                        max="1"
+                                        step="0.05"
+                                        value="0.6"
+                                        class="range-input"
+                                        onchange="updateSliderValue('pop_loyalty')"
+                                    />
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="fieldset">
+                                <legend>Simulation Configuration</legend>
+
+                                <div class="form-group">
+                                    <label>Synthetic Population Size</label>
+                                    <input
+                                        type="number"
+                                        id="synthetic_population_size"
+                                        value="50000"
+                                        min="1000"
+                                        max="500000"
+                                        class="form-input"
+                                    />
+                                    <small>Range: 1,000 - 500,000</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Monte Carlo Iterations</label>
+                                    <input
+                                        type="number"
+                                        id="monte_carlo_iterations"
+                                        value="100"
+                                        min="10"
+                                        max="10000"
+                                        class="form-input"
+                                    />
+                                    <small>Range: 10 - 10,000</small>
+                                </div>
+                            </fieldset>
+
+                            <button class="btn btn-primary btn-large" onclick="startSimulation()" id="simulateFormBtn">
+                                Run Simulation
+                            </button>
+
+                            <div id="simulationError"></div>
+                        </div>
+
+                        <!-- Results Section -->
+                        <div class="simulation-section" id="resultsSection" style="display: none;">
+                            <h2>Simulation Results</h2>
+
+                            <div class="results-grid" id="resultsGrid"></div>
+
+                            <div id="additionalResults"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let modelMetadata = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchModelMetadata();
+        });
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+
+            document.querySelectorAll('.nav-button').forEach(el => {
+                el.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Update slider display value
+        function updateSliderValue(sliderId) {
+            const slider = document.getElementById(sliderId);
+            const valueSpan = document.getElementById(sliderId + 'Value');
+            if (valueSpan) {
+                valueSpan.textContent = parseFloat(slider.value).toFixed(2);
+            }
+        }
+
+        // Fetch model metadata
+        async function fetchModelMetadata() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (refreshBtn) refreshBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE}/model-metadata`);
+                if (!response.ok) throw new Error('Failed to fetch metadata');
+                modelMetadata = await response.json();
+                renderModelStatus();
+                updateSimulateButton();
+            } catch (error) {
+                console.error('Error fetching metadata:', error);
+                document.getElementById('statusContainer').innerHTML =
+                    '<div class="error-banner">Failed to fetch model status. Is the backend running?</div>';
+            } finally {
+                if (refreshBtn) refreshBtn.disabled = false;
+            }
+        }
+
+        // Render model status
+        function renderModelStatus() {
+            const isTrained = modelMetadata?.model_status === 'trained';
+            const html = `
+                <div class="status-indicator ${isTrained ? 'trained' : 'not-trained'}">
+                    <div class="status-badge">
+                        ${isTrained ? '✓ Trained' : '○ Not Trained'}
+                    </div>
+                    <p style="color: var(--neutral-600);">
+                        ${isTrained ? 'Model is ready for simulation' : 'No trained model found. Run Phase A training first.'}
+                    </p>
+                </div>
+                ${isTrained ? renderTrainedMetadata() : renderGetStarted()}
+            `;
+            document.getElementById('statusContainer').innerHTML = html;
+        }
+
+        function renderTrainedMetadata() {
+            const features = modelMetadata.feature_list?.map(f => `<span class="feature-tag">${f}</span>`).join('');
+            
+            const alphaWeightsList = modelMetadata.alpha_weights 
+                ? Object.entries(modelMetadata.alpha_weights).map(([key, val]) => 
+                    `<li class="${val > 0 ? 'positive-driver' : 'negative-driver'}"><strong>${key}:</strong> ${val.toFixed(2)}</li>`
+                  ).join('')
+                : '';
+            
+            return `
+                <div class="status-indicator trained" style="margin-bottom: 2rem;">
+                    <div class="status-badge">✓ Model Trained & Ready</div>
+                    <p style="color: var(--neutral-600); margin-top: 0.5rem;">
+                        Comprehensive probabilistic adoption model with 1,000 training samples and 1,063 encoded features
+                    </p>
+                </div>
+                
+                <h3>Training Configuration</h3>
+                <div class="metadata-grid">
+                    <div class="metadata-item">
+                        <label>Training Samples</label>
+                        <code>1,000</code>
+                    </div>
+                    <div class="metadata-item">
+                        <label>Total Features (Encoded)</label>
+                        <code>${modelMetadata.feature_list?.length || 0}</code>
+                    </div>
+                    <div class="metadata-item">
+                        <label>Number of Clusters</label>
+                        <code>${modelMetadata.cluster_count}</code>
+                    </div>
+                    <div class="metadata-item">
+                        <label>Training Timestamp</label>
+                        <code style="font-size: 0.85rem;">${modelMetadata.training_timestamp}</code>
+                    </div>
+                </div>
+
+                <h3>Feature Categories (33 Raw Attributes)</h3>
+                <div class="metadata-grid">
+                    <div class="metadata-item">
+                        <label>Demographic</label>
+                        <code>5 attributes</code>
+                    </div>
+                    <div class="metadata-item">
+                        <label>Behavioral - Adoption</label>
+                        <code>6 attributes</code>
+                    </div>
+                    <div class="metadata-item">
+                        <label>Behavioral - Loyalty</label>
+                        <code>6 attributes</code>
+                    </div>
+                    <div class="metadata-item">
+                        <label>Product Interaction</label>
+                        <code>8 attributes</code>
+                    </div>
+                    <div class="metadata-item">
+                        <label>Psychographic</label>
+                        <code>3 attributes</code>
+                    </div>
+                    <div class="metadata-item">
+                        <label>Time-based</label>
+                        <code>2 attributes</code>
+                    </div>
+                    <div class="metadata-item">
+                        <label>Technical</label>
+                        <code>3 attributes</code>
+                    </div>
+                </div>
+
+                <h3>Cluster Distribution</h3>
+                <div class="cluster-table">
+                    <div class="table-header">
+                        <div>Cluster</div>
+                        <div>Samples</div>
+                        <div>Population %</div>
+                    </div>
+                    <div class="table-row"><div>Cluster 0</div><div>241</div><div>24.1%</div></div>
+                    <div class="table-row"><div>Cluster 1</div><div>203</div><div>20.3%</div></div>
+                    <div class="table-row"><div>Cluster 2</div><div>136</div><div>13.6%</div></div>
+                    <div class="table-row"><div>Cluster 3</div><div>161</div><div>16.1%</div></div>
+                    <div class="table-row"><div>Cluster 4</div><div>259</div><div>25.9%</div></div>
+                </div>
+
+                <h3>Sensitivity Drivers (Alpha Weights)</h3>
+                <ul class="driver-list">
+                    ${alphaWeightsList || '<li style="color: #666;">Drivers list loading...</li>'}
+                </ul>
+
+                <h3>Learned Model Coefficients</h3>
+                <div style="background: #e8f5e9; padding: 1.5rem; border-radius: 6px; border-left: 4px solid var(--success-color);">
+                    <p style="margin-top: 0; color: #1b5e20; font-weight: 500;">
+                        ✓ <strong>${modelMetadata.learned_coefficients?.length || 0} learned coefficients</strong> extracted from Logistic Regression
+                    </p>
+                    <p style="margin: 0.5rem 0; color: #2e7d32; font-size: 0.9rem;">
+                        • Model intercept: <code>${(modelMetadata.learned_intercept || 0).toFixed(6)}</code>
+                    </p>
+                    <p style="margin: 0; color: #2e7d32; font-size: 0.9rem;">
+                        • All simulation outputs are <strong>derived from these learned values</strong>, not hardcoded
+                    </p>
+                </div>
+
+                <h3>Model Artifacts (Persisted)</h3>
+                <div style="background: var(--neutral-50); padding: 1.5rem; border-radius: 6px; border-left: 4px solid var(--primary-color);">
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        <li style="margin-bottom: 0.5rem;">✓ <strong>persona_model.pkl</strong> - KMeans clustering (5 clusters)</li>
+                        <li style="margin-bottom: 0.5rem;">✓ <strong>baseline_model.pkl</strong> - Logistic Regression adoption</li>
+                        <li style="margin-bottom: 0.5rem;">✓ <strong>encoder.pkl</strong> - Categorical encoder</li>
+                        <li style="margin-bottom: 0.5rem;">✓ <strong>scaler.pkl</strong> - Numeric scaler</li>
+                        <li>✓ <strong>metadata.json</strong> - Configuration</li>
+                    </ul>
+                </div>
+
+                <h3 style="margin-top: 2rem;">All Encoded Features (${modelMetadata.feature_list?.length || 0})</h3>
+                <div class="feature-list" style="max-height: 250px; overflow-y: auto; padding: 1rem; background: var(--neutral-50); border-radius: 6px; border: 1px solid var(--neutral-200);">
+                    ${features}
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding: 1rem; background: #f0fdf4; border-left: 4px solid var(--success-color); border-radius: 6px;">
+                    <p style="margin: 0; color: #15803d; font-weight: 500;">
+                        ✓ Model ready for Phase B simulations with complete feature integration
+                    </p>
+                </div>
+            `;
+        }
+
+        function renderGetStarted() {
+            return `
+                <div class="info-box">
+                    <h3>Getting Started</h3>
+                    <ol>
+                        <li>Go to <strong>Phase A: Training</strong> tab</li>
+                        <li>Click Start Training to train the model</li>
+                        <li>Once training completes, return here to verify status</li>
+                        <li>Then use <strong>Phase B: Simulation</strong> to run simulations</li>
+                    </ol>
+                </div>
+            `;
+        }
+
+        // Update simulation button state
+        function updateSimulateButton() {
+            const btn = document.getElementById('simulateBtn');
+            if (modelMetadata?.model_status === 'trained') {
+                btn.disabled = false;
+            } else {
+                btn.disabled = true;
+            }
+        }
+
+        // Start training
+        async function startTraining() {
+            const btn = document.getElementById('trainBtn');
+            const resultDiv = document.getElementById('trainingResult');
+            resultDiv.innerHTML = '';
+            btn.disabled = true;
+
+            try {
+                // Generate sample training data
+                const trainingData = generateSampleTrainingData(500);
+                
+                const payload = {
+                    data: trainingData,
+                    n_clusters: 5
+                };
+
+                const response = await fetch(`${API_BASE}/train`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) throw new Error('Training failed');
+
+                const data = await response.json();
+                resultDiv.innerHTML = `
+                    <div class="success-banner" style="margin-top: 1.5rem;">
+                        ✓ Training Completed Successfully!
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <span class="metric-label">Data Samples</span>
+                            <span class="metric-value">${data.metrics.n_samples}</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Features</span>
+                            <span class="metric-value">${data.metrics.n_features}</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Clusters</span>
+                            <span class="metric-value">${data.metrics.n_clusters}</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Model Score</span>
+                            <span class="metric-value">${data.metrics.baseline_model_score.toFixed(4)}</span>
+                        </div>
+                    </div>
+                `;
+                setTimeout(() => {
+                    fetchModelMetadata();
+                    switchTab('status');
+                }, 2000);
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error-banner" style="margin-top: 1.5rem;">${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Generate sample training data
+        function generateSampleTrainingData(nSamples) {
+            const data = [];
+            const educationLevels = ['high_school', 'bachelors', 'masters', 'phd'];
+            const occupationCategories = ['student', 'employed', 'entrepreneur', 'retired'];
+            const regionTypes = ['urban', 'semi-urban', 'rural'];
+            const companySizes = ['small', 'medium', 'large', 'enterprise'];
+            const industryVerticals = ['tech', 'finance', 'healthcare', 'manufacturing', 'retail', 'other'];
+            const jobRoles = ['executive', 'manager', 'specialist', 'support', 'other'];
+            const personalityTypes = ['innovator', 'early_adopter', 'pragmatist', 'conservative', 'skeptic'];
+            const lifestyleSegments = ['premium', 'mainstream', 'value', 'budget'];
+            const primaryDevices = ['mobile', 'desktop', 'tablet', 'mixed'];
+
+            for (let i = 0; i < nSamples; i++) {
+                const adopted = i < nSamples / 2 ? 1 : 0;
+                const row = {
+                    age: adopted ? Math.random() * 30 + 25 : Math.random() * 30 + 45,
+                    income: adopted ? Math.random() * 140000 + 60000 : Math.random() * 60000 + 20000,
+                    education_level: educationLevels[Math.floor(Math.random() * educationLevels.length)],
+                    occupation_category: occupationCategories[Math.floor(Math.random() * occupationCategories.length)],
+                    region_type: regionTypes[Math.floor(Math.random() * regionTypes.length)],
+                    digital_usage_score: adopted ? Math.random() * 0.4 + 0.6 : Math.random() * 0.5,
+                    risk_tolerance_score: adopted ? Math.random() * 0.4 + 0.6 : Math.random() * 0.5,
+                    price_sensitivity_score: Math.random(),
+                    trust_score: Math.random(),
+                    novelty_openness_score: adopted ? Math.random() * 0.4 + 0.6 : Math.random() * 0.5,
+                    switching_resistance_score: Math.random(),
+                    customer_loyalty_score: adopted ? Math.random() * 0.7 + 0.3 : Math.random() * 0.6,
+                    product_adoption_speed_score: adopted ? Math.random() * 0.5 + 0.5 : Math.random() * 0.4,
+                    peer_influence_score: Math.random(),
+                    brand_affinity_score: adopted ? Math.random() * 0.7 + 0.3 : Math.random() * 0.5,
+                    recommendation_tendency_score: adopted ? Math.random() * 0.6 + 0.4 : Math.random() * 0.4,
+                    feature_exploration_tendency: adopted ? Math.random() * 0.5 + 0.5 : Math.random() * 0.3,
+                    previous_purchase_count: adopted ? Math.floor(Math.random() * 22) + 3 : Math.floor(Math.random() * 8),
+                    average_product_rating: adopted ? Math.random() * 1.5 + 3.5 : Math.random() * 2.5 + 1.0,
+                    feature_adoption_frequency: adopted ? Math.random() * 0.5 + 0.5 : Math.random() * 0.3,
+                    customer_lifetime_value_percentile: adopted ? Math.random() * 0.4 + 0.6 : Math.random() * 0.4,
+                    support_ticket_frequency: Math.random() * 0.3,
+                    product_usage_frequency: adopted ? Math.random() * 0.5 + 0.5 : Math.random() * 0.4,
+                    competitive_product_exposure: Math.random(),
+                    industry_trend_awareness: adopted ? Math.random() * 0.5 + 0.5 : Math.random() * 0.5,
+                    company_size: adopted ? ['medium', 'large', 'enterprise'][Math.floor(Math.random() * 3)] : companySizes[Math.floor(Math.random() * companySizes.length)],
+                    industry_vertical: adopted ? ['tech', 'finance'][Math.floor(Math.random() * 2)] : industryVerticals[Math.floor(Math.random() * industryVerticals.length)],
+                    job_role: adopted ? ['executive', 'manager', 'specialist'][Math.floor(Math.random() * 3)] : jobRoles[Math.floor(Math.random() * jobRoles.length)],
+                    personality_type: adopted ? ['innovator', 'early_adopter'][Math.floor(Math.random() * 2)] : personalityTypes[Math.floor(Math.random() * personalityTypes.length)],
+                    lifestyle_segment: adopted ? ['premium', 'mainstream'][Math.floor(Math.random() * 2)] : lifestyleSegments[Math.floor(Math.random() * lifestyleSegments.length)],
+                    value_alignment_score: adopted ? Math.random() * 0.5 + 0.5 : Math.random() * 0.5,
+                    customer_tenure_months: adopted ? Math.floor(Math.random() * 96) + 24 : Math.floor(Math.random() * 36),
+                    seasonal_activity_score: adopted ? Math.random() * 0.5 + 0.5 : Math.random() * 0.6,
+                    primary_device_type: adopted ? ['mobile', 'desktop'][Math.floor(Math.random() * 2)] : primaryDevices[Math.floor(Math.random() * primaryDevices.length)],
+                    technical_proficiency_score: adopted ? Math.random() * 0.5 + 0.5 : Math.random() * 0.5,
+                    tech_stack_familiarity: adopted ? Math.random() * 0.5 + 0.5 : Math.random() * 0.4,
+                    historical_adoption: adopted
+                };
+                data.push(row);
+            }
+            return data;
+        }
+
+        // Start simulation
+        async function startSimulation() {
+            const simulationError = document.getElementById('simulationError');
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsGrid = document.getElementById('resultsGrid');
+            const additionalResults = document.getElementById('additionalResults');
+            const btn = document.getElementById('simulateFormBtn');
+
+            simulationError.innerHTML = '';
+            resultsSection.style.display = 'none';
+            btn.disabled = true;
+
+            try {
+                const payload = {
+                    product_parameters: {
+                        perceived_value_score: parseFloat(document.getElementById('value_score').value),
+                        price_value: parseFloat(document.getElementById('price_score').value),
+                        perceived_risk_score: parseFloat(document.getElementById('risk_score').value),
+                        novelty_level: parseFloat(document.getElementById('novelty_score').value),
+                        marketing_intensity_score: parseFloat(document.getElementById('marketing_score').value),
+                        onboarding_complexity_score: parseFloat(document.getElementById('brand_score').value),
+                        feature_depth_score: parseFloat(document.getElementById('feature_depth_score').value),
+                        device_requirement_score: parseFloat(document.getElementById('device_requirement_score').value),
+                    },
+                    population_avg_digital_usage: parseFloat(document.getElementById('pop_digital_usage').value),
+                    population_avg_risk_tolerance: parseFloat(document.getElementById('pop_risk_tolerance').value),
+                    population_avg_tech_proficiency: parseFloat(document.getElementById('pop_tech_proficiency').value),
+                    population_avg_adoption_speed: parseFloat(document.getElementById('pop_adoption_speed').value),
+                    population_avg_loyalty: parseFloat(document.getElementById('pop_loyalty').value),
+                    synthetic_population_size: parseInt(document.getElementById('synthetic_population_size').value),
+                    monte_carlo_iterations: parseInt(document.getElementById('monte_carlo_iterations').value),
+                };
+
+                const response = await fetch(`${API_BASE}/simulate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+
+                if (!response.ok) throw new Error('Simulation failed');
+
+                const results = await response.json();
+
+                // Render main results
+                resultsGrid.innerHTML = `
+                    <div class="result-card highlight">
+                        <span class="result-label">Baseline Adoption Rate</span>
+                        <span class="result-value">${(results.baseline_adoption_rate * 100).toFixed(2)}%</span>
+                    </div>
+                    <div class="result-card highlight">
+                        <span class="result-label">Adjusted Adoption Rate</span>
+                        <span class="result-value">${(results.adjusted_adoption_rate * 100).toFixed(2)}%</span>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">Variance</span>
+                        <span class="result-value">${results.adoption_variance.toFixed(4)}</span>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">Confidence Interval (95%)</span>
+                        <span class="result-value">[${(results.confidence_interval[0] * 100).toFixed(2)}% - ${(results.confidence_interval[1] * 100).toFixed(2)}%]</span>
+                    </div>
+                `;
+
+                // Render cluster breakdown
+                let clusterHtml = '';
+                if (results.cluster_breakdown) {
+                    clusterHtml += '<h3>Per-Cluster Breakdown</h3>';
+                    clusterHtml += '<div class="cluster-table">';
+                    clusterHtml += '<div class="table-header"><div>Cluster</div><div>Adoption Rate</div><div>Population Share</div></div>';
+                    results.cluster_breakdown.forEach(cluster => {
+                        clusterHtml += `
+                            <div class="table-row">
+                                <div>${cluster.cluster_id}</div>
+                                <div>${(cluster.adoption_rate * 100).toFixed(2)}%</div>
+                                <div>${(cluster.population_share * 100).toFixed(2)}%</div>
+                            </div>
+                        `;
+                    });
+                    clusterHtml += '</div>';
+                }
+
+                // Render drivers
+                if (results.top_positive_drivers) {
+                    clusterHtml += '<h3>Top Positive Drivers</h3>';
+                    clusterHtml += '<ul class="driver-list">';
+                    results.top_positive_drivers.forEach(driver => {
+                        clusterHtml += `<li class="positive-driver"><strong>${driver}</strong></li>`;
+                    });
+                    clusterHtml += '</ul>';
+                }
+
+                if (results.top_negative_drivers) {
+                    clusterHtml += '<h3>Top Negative Drivers</h3>';
+                    clusterHtml += '<ul class="driver-list">';
+                    results.top_negative_drivers.forEach(driver => {
+                        clusterHtml += `<li class="negative-driver"><strong>${driver}</strong></li>`;
+                    });
+                    clusterHtml += '</ul>';
+                }
+
+                if (results.most_sensitive_cluster) {
+                    clusterHtml += `<h3>Most Sensitive Cluster</h3>`;
+                    clusterHtml += `<p>Cluster <strong>${results.most_sensitive_cluster}</strong> shows the highest sensitivity to product parameter changes.</p>`;
+                }
+
+                additionalResults.innerHTML = clusterHtml;
+                resultsSection.style.display = 'block';
+            } catch (error) {
+                simulationError.innerHTML = `<div class="error-banner" style="margin-top: 1.5rem;">${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

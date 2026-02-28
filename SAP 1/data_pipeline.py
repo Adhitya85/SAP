@@ -50,9 +50,16 @@ class DataPreprocessor:
 
             # One-hot encode categorical demographic features
             if demographic_cols:
-                self.encoder = OneHotEncoder(
-                    sparse=False, handle_unknown="ignore", drop="if_binary"
-                )
+                try:
+                    # Try newer scikit-learn version (1.2+)
+                    self.encoder = OneHotEncoder(
+                        sparse_output=False, handle_unknown="ignore", drop="if_binary"
+                    )
+                except TypeError:
+                    # Fallback for older scikit-learn versions
+                    self.encoder = OneHotEncoder(
+                        sparse=False, handle_unknown="ignore", drop="if_binary"
+                    )
                 X_demographic_encoded = self.encoder.fit_transform(data[demographic_cols])
 
                 self.demographic_encoded_features = self.encoder.get_feature_names_out(

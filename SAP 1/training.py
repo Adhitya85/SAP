@@ -119,6 +119,9 @@ class TrainingOrchestrator:
                 "baseline_feature_names": baseline_feature_names,
                 "alpha_weights": config.DEFAULT_ALPHA_WEIGHTS,
                 "alpha_weight_order": config.ALPHA_WEIGHT_ORDER,
+                # Learned model coefficients for transparency and auditability
+                "learned_coefficients": baseline.coefficients.tolist(),
+                "learned_intercept": float(baseline.intercept),
             }
 
             metadata_path = os.path.join(config.MODELS_DIR, config.METADATA_FILE)

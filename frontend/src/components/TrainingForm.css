@@ -1,0 +1,248 @@
+.training-form {
+  display: flex;
+  justify-content: center;
+}
+
+.form-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+  width: 100%;
+  max-width: 900px;
+}
+
+.form-card h2 {
+  font-size: 1.75rem;
+  color: var(--neutral-900);
+  margin-bottom: 0.5rem;
+}
+
+.form-description {
+  color: var(--neutral-600);
+  margin-bottom: 2rem;
+  font-size: 1rem;
+}
+
+.training-info {
+  background: var(--neutral-50);
+  border-left: 4px solid var(--primary-color);
+  padding: 1.5rem;
+  border-radius: 6px;
+  margin-bottom: 2rem;
+}
+
+.training-info h3 {
+  color: var(--primary-color);
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.training-info ul {
+  list-style: none;
+  padding: 0;
+}
+
+.training-info li {
+  color: var(--neutral-700);
+  margin-bottom: 0.75rem;
+  padding-left: 1.5rem;
+  position: relative;
+  line-height: 1.6;
+}
+
+.training-info li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--primary-color);
+  font-weight: bold;
+}
+
+.training-info strong {
+  color: var(--neutral-900);
+}
+
+.form-actions {
+  margin-bottom: 2rem;
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--secondary-color);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-large {
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
+  width: 100%;
+}
+
+.error-box {
+  background: #fee2e2;
+  border: 2px solid var(--danger-color);
+  border-radius: 6px;
+  padding: 1.5rem;
+  color: #991b1b;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+
+.success-box {
+  background: #f0fdf4;
+  border: 2px solid var(--success-color);
+  border-radius: 6px;
+  padding: 1.5rem;
+  color: #15803d;
+}
+
+.success-box h3 {
+  color: var(--success-color);
+  font-size: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.metric-card {
+  background: white;
+  border: 2px solid var(--success-color);
+  border-radius: 6px;
+  padding: 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.metric-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--neutral-600);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--success-color);
+}
+
+.distribution-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--neutral-200);
+}
+
+.distribution-section h4 {
+  color: var(--neutral-900);
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.cluster-bars {
+  display: grid;
+  gap: 1rem;
+}
+
+.cluster-bar-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cluster-bar-label {
+  min-width: 100px;
+  font-weight: 600;
+  color: var(--neutral-700);
+  font-size: 0.9rem;
+}
+
+.cluster-bar-container {
+  flex: 1;
+  height: 32px;
+  background: var(--neutral-200);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cluster-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 0.5rem;
+  min-width: 40px;
+  transition: width 0.5s ease;
+}
+
+.cluster-bar-count {
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.success-message {
+  margin-top: 1rem;
+  color: var(--success-color);
+  font-weight: 600;
+  text-align: center;
+}
+
+.info-box {
+  background: #eff6ff;
+  border: 2px solid var(--primary-color);
+  border-radius: 6px;
+  padding: 1.5rem;
+  color: var(--neutral-800);
+}
+
+.info-box h3 {
+  color: var(--primary-color);
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+  .form-card {
+    padding: 1.5rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .btn-large {
+    padding: 0.85rem 1.5rem;
+    font-size: 1rem;
+  }
+}
